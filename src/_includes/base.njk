@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title }} · {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ description or site.description }}">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="{{ site.title }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">{{ site.title }}</a>
+    <nav>
+      <a href="/blog/"{% if page.url.startsWith("/blog") %} aria-current="page"{% endif %}>Blog</a>
+      <a href="/games/"{% if page.url.startsWith("/games") %} aria-current="page"{% endif %}>Games</a>
+    </nav>
+  </header>
+  <main class="{{ mainClass or 'content' }}">
+    {{ content | safe }}
+  </main>
+  <footer class="site-footer">
+    <span>© {{ site.author }} · Except where noted, content is licensed
+      <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
+    <a href="/feed.xml">RSS</a>
+  </footer>
+</body>
+</html>

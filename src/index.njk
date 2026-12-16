@@ -1,0 +1,22 @@
+---
+layout: base.njk
+---
+<section class="hero">
+  <h1>{{ site.title }}</h1>
+  <p>{{ site.description }}</p>
+</section>
+
+<section>
+  <h2><a href="/blog/">Latest posts</a></h2>
+  {% set posts = collections.posts | head(5) %}
+  {% include "post-list.njk" %}
+  <p><a href="/blog/">All posts →</a></p>
+</section>
+
+<section>
+  <h2><a href="/games/">Games</a></h2>
+  <div class="card-grid">
+  {% for game in collections.games | head(6) %}{% include "game-card.njk" %}{% endfor %}
+  </div>
+  <p><a href="/games/">All games →</a></p>
+</section>

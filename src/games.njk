@@ -1,0 +1,10 @@
+---
+layout: base.njk
+title: Games
+permalink: /games/
+---
+<h1>Games</h1>
+<p class="lede">Small browser games. Click one to play.</p>
+<div class="card-grid">
+{% for game in collections.games %}{% include "game-card.njk" %}{% endfor %}
+</div>

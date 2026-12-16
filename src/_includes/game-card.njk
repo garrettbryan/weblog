@@ -1,0 +1,9 @@
+<a class="card" href="{{ game.url }}">
+  {% if game.data.thumbnail %}
+  <img src="{{ game.url }}game/{{ game.data.thumbnail }}" alt="" loading="lazy">
+  {% else %}
+  <div class="thumb-placeholder" aria-hidden="true">{{ game.data.emoji or "🎮" }}</div>
+  {% endif %}
+  <h3>{{ game.data.title }}</h3>
+  <p>{{ game.data.description }}</p>
+</a>

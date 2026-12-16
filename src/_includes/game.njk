@@ -1,0 +1,41 @@
+---
+layout: base.njk
+mainClass: content wide
+---
+{%- set src = page.url + (entry or 'game/index.html') -%}
+<article class="game-page">
+  <h1>{{ title }}</h1>
+  {% if description %}<p class="lede">{{ description }}</p>{% endif %}
+  {% if fit == "content" %}
+  {# The game is a full page (title, canvas, control guide). Size the frame to
+     the page's own height instead of a fixed aspect ratio. #}
+  <div class="game-frame fit-content">
+    <iframe src="{{ src }}" title="{{ title }}" allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe>
+  </div>
+  <script>
+    (() => {
+      const frame = document.currentScript.previousElementSibling.querySelector("iframe");
+      const fit = () => {
+        try {
+          const doc = frame.contentDocument;
+          frame.style.height = doc.documentElement.scrollHeight + "px";
+        } catch (e) { /* cross-origin: keep CSS fallback height */ }
+      };
+      frame.addEventListener("load", () => {
+        fit();
+        try { new ResizeObserver(fit).observe(frame.contentDocument.body); } catch (e) {}
+      });
+      addEventListener("resize", fit);
+    })();
+  </script>
+  {% else %}
+  <div class="game-frame" style="--w: {{ width }}; --h: {{ height }};">
+    <iframe src="{{ src }}" title="{{ title }}" allow="fullscreen; gamepad; autoplay" allowfullscreen loading="lazy"></iframe>
+  </div>
+  {% endif %}
+  <p class="game-links">
+    <a href="{{ src }}">Open full window ↗</a>
+  </p>
+  <div class="game-notes">{{ content | safe }}</div>
+</article>
+<p class="back"><a href="/games/">← All games</a></p>
