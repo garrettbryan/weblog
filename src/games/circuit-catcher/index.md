@@ -1,6 +1,6 @@
 ---
 title: Circuit Catcher
-description: A pixel platformer where you weaken wild circuit-beasts, catch them in orbs, then send your team against the Stone Warden.
+description: Mega Man meets Pokémon. Blast and stun wild circuit-beasts, catch them in orbs, then send your team against the Stone Warden.
 date: 2026-12-15
 thumbnail: thumb.jpg
 emoji: ⚡

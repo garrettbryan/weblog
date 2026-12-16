@@ -1,6 +1,6 @@
 ---
 title: Thimblefoot
-description: A burglar, a hoard, a dragon. Run, gun and burn through five zones, ride the war-boar, and put out the Cinderwyrm.
+description: Metal Slug meets Golden Axe. A burglar, a hoard, a dragon. Run, gun and burn through five zones, ride the war-boar, and put out the Cinderwyrm.
 date: 2026-09-20
 thumbnail: thumb.jpg
 emoji: 🐉
