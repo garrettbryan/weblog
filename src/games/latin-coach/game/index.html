@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Challenge A Latin Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+[hidden]:not([hidden=until-found i]){display:none!important}
+img{max-width:100%}
+/* Layout: one centered column like a wax tablet; sticky tab rail; Latin words set in inscriptional capitals */
+:root{
+  --bg:#e9ecef; --slab:#ffffff; --slab2:#f4f6f8; --ink:#1c2230; --muted:#5b6475; --line:#d2d7de;
+  --lapis:#2a4a96; --lapis-soft:#e3e9f7; --on-lapis:#ffffff; --ochre:#9a6a12; --ochre-soft:#f6ecd6;
+  --good:#2b7553; --good-soft:#e0f1e8; --bad:#ad3b33; --bad-soft:#f8e3e1;
+  --f-display:"Marcellus","Trajan Pro",Georgia,serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:10px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11151d; --slab:#1a202c; --slab2:#212837; --ink:#e7eaf0; --muted:#9ba4b6; --line:#2e3647;
+  --lapis:#8ea8f2; --lapis-soft:#253153; --on-lapis:#0f1424; --ochre:#e2b25a; --ochre-soft:#3a2f1a;
+  --good:#63c897; --good-soft:#1c3a2c; --bad:#f08279; --bad-soft:#40211f; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#11151d; --slab:#1a202c; --slab2:#212837; --ink:#e7eaf0; --muted:#9ba4b6; --line:#2e3647;
+  --lapis:#8ea8f2; --lapis-soft:#253153; --on-lapis:#0f1424; --ochre:#e2b25a; --ochre-soft:#3a2f1a;
+  --good:#63c897; --good-soft:#1c3a2c; --bad:#f08279; --bad-soft:#40211f; color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding:0 16px 40px}
+.app{max-width:760px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-block:22px 14px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ochre);font-weight:700}
+h1{font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1.1;margin:4px 0 0;letter-spacing:.04em}
+.who{display:flex;gap:8px;align-items:center}
+.who label{font-size:13px;color:var(--muted)}
+select,input,textarea,button{font:inherit;color:inherit}
+select,input[type=text],textarea{background:var(--slab);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+textarea{width:100%;min-height:110px;resize:vertical}
+:focus-visible{outline:3px solid var(--lapis);outline-offset:2px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding-block:8px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs button{flex:0 0 auto;border:0;background:transparent;padding:8px 14px;border-radius:999px;color:var(--muted);font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--lapis);color:var(--on-lapis)}
+main{padding-top:18px}
+.panel{background:var(--slab);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:14px}
+.stack{display:grid;gap:16px}
+h2{font-family:var(--f-display);font-weight:400;font-size:22px;margin:0;letter-spacing:.03em;text-wrap:balance}
+h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--slab2);padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--lapis)}
+.btn.primary{background:var(--lapis);border-color:var(--lapis);color:var(--on-lapis)}
+.btn.good{background:var(--good);border-color:var(--good);color:var(--slab)}
+.btn.bad{background:var(--slab2);border-color:var(--bad);color:var(--bad)}
+.btn.link{background:none;border:0;padding:4px 6px;color:var(--lapis);text-decoration:underline}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--slab2);border-radius:8px;padding:12px}
+.stat b{display:block;font-family:var(--f-display);font-size:28px;font-weight:400;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+@media (max-width:480px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px;border-bottom:1px solid var(--line);padding-top:6px}
+.bar{flex:1;max-width:36px;background:var(--lapis);border-radius:4px 4px 0 0;min-height:3px;position:relative}
+.bar:last-child{background:var(--ochre)}
+.list{display:grid;gap:0}
+.li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.li:first-child{border-top:0}
+.li .la{font-family:var(--f-display);font-size:17px;min-width:0}
+.chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--slab2);color:var(--muted)}
+.chip.learning{background:var(--ochre-soft);color:var(--ochre)}
+.chip.known{background:var(--good-soft);color:var(--good)}
+/* flashcard */
+.card{border:1px solid var(--line);background:var(--slab2);border-radius:14px;min-height:220px;display:grid;place-items:center;text-align:center;padding:24px;cursor:pointer;width:100%}
+.card .face{font-family:var(--f-display);font-size:clamp(26px,7vw,38px);line-height:1.2;letter-spacing:.03em;overflow-wrap:anywhere}
+.card .back{margin-top:14px;font-size:20px;color:var(--ink)}
+.card .hint{margin-top:10px;font-size:13px;color:var(--muted)}
+.progress{height:6px;background:var(--slab2);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--lapis)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--slab);padding:7px 12px;cursor:pointer;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--lapis-soft);color:var(--lapis)}
+/* charts */
+.tablewrap{overflow-x:auto}
+table.chart{border-collapse:collapse;width:100%;min-width:300px}
+.chart th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;font-weight:700}
+.chart td{padding:4px 6px;border-top:1px solid var(--line)}
+.chart input{width:100%;font-family:var(--f-display);font-size:17px;padding:7px 9px;border-radius:6px;border:1px solid var(--line);background:var(--slab)}
+.chart input.ok{border-color:var(--good);background:var(--good-soft)}
+.chart input.no{border-color:var(--bad);background:var(--bad-soft)}
+.chart input[readonly]{background:var(--slab2);color:var(--muted)}
+.fix{font-size:12px;color:var(--bad);padding-left:4px;font-family:var(--f-display)}
+/* translate & quiz */
+.latin{font-family:var(--f-display);font-size:clamp(22px,5.5vw,30px);line-height:1.3;letter-spacing:.02em}
+.feedback{border-radius:8px;padding:12px 14px}
+.feedback.ok{background:var(--good-soft);color:var(--good)}
+.feedback.no{background:var(--bad-soft);color:var(--bad)}
+.feedback p+p{margin-top:6px}
+.feedback .note{color:var(--ink);font-size:14px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--slab);padding:12px 14px;border-radius:8px;cursor:pointer;font-weight:400}
+.opt:hover:not(:disabled){border-color:var(--lapis)}
+.opt.ok{border-color:var(--good);background:var(--good-soft);color:var(--good);font-weight:700}
+.opt.no{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.opt:disabled{cursor:default}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.sets label{display:flex;gap:8px;align-items:center;background:var(--slab2);padding:8px 10px;border-radius:8px;cursor:pointer}
+.sets input{accent-color:var(--lapis);width:18px;height:18px}
+.big{font-family:var(--f-display);font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
+.empty{padding:20px;text-align:center;color:var(--muted);background:var(--slab2);border-radius:8px}
+details summary{cursor:pointer;font-weight:700}
+@media (prefers-reduced-motion:no-preference){.card,.opt,.btn{transition:border-color .15s,background .15s}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div>
+      <div class="eyebrow">Challenge A · First-year Latin</div>
+      <h1>Latin Coach</h1>
+    </div>
+    <div class="who">
+      <label for="who">Student</label>
+      <select id="who"></select>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="today">Today</button>
+    <button role="tab" data-tab="cards">Flashcards</button>
+    <button role="tab" data-tab="charts">Charts</button>
+    <button role="tab" data-tab="translate">Translate</button>
+    <button role="tab" data-tab="quiz">Quiz</button>
+    <button role="tab" data-tab="words">Words</button>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<script>
+/* ---------- Content ---------- */
+const SETS={s1:"1st declension nouns",s2:"2nd declension nouns",s3:"Adjectives",s4:"Sum & 1st conjugation verbs",s7:"2nd conjugation verbs",s5:"Prepositions & small words",s6:"3rd declension nouns",my:"My words"};
+const RAW=`s1|via, viae (f.)|road; way; street
+s1|insula, insulae (f.)|island
+s1|terra, terrae (f.)|land; earth
+s1|aqua, aquae (f.)|water
+s1|puella, puellae (f.)|girl
+s1|filia, filiae (f.)|daughter
+s1|nauta, nautae (m.)|sailor
+s1|agricola, agricolae (m.)|farmer
+s1|silva, silvae (f.)|forest; woods
+s1|porta, portae (f.)|gate; door
+s1|fama, famae (f.)|report; rumor; fame
+s1|gloria, gloriae (f.)|glory
+s1|patria, patriae (f.)|fatherland; native land; country
+s1|vita, vitae (f.)|life
+s1|ecclesia, ecclesiae (f.)|church
+s2|servus, servi (m.)|slave; servant
+s2|dominus, domini (m.)|master; lord
+s2|deus, dei (m.)|god; God
+s2|filius, filii (m.)|son
+s2|amicus, amici (m.)|friend
+s2|puer, pueri (m.)|boy
+s2|ager, agri (m.)|field
+s2|vir, viri (m.)|man
+s2|bellum, belli (n.)|war
+s2|donum, doni (n.)|gift
+s2|verbum, verbi (n.)|word
+s2|regnum, regni (n.)|kingdom
+s2|caelum, caeli (n.)|sky; heaven
+s2|oppidum, oppidi (n.)|town
+s2|templum, templi (n.)|temple
+s3|bonus, -a, -um|good
+s3|malus, -a, -um|bad; evil
+s3|magnus, -a, -um|great; large; big
+s3|parvus, -a, -um|small; little
+s3|multus, -a, -um|much; many
+s3|longus, -a, -um|long
+s3|altus, -a, -um|high; deep
+s3|sanctus, -a, -um|holy
+s3|novus, -a, -um|new
+s3|liber, libera, liberum|free
+s4|sum, esse|to be
+s4|amo, amare|to love
+s4|laudo, laudare|to praise
+s4|porto, portare|to carry
+s4|voco, vocare|to call
+s4|paro, parare|to prepare; to get ready
+s4|pugno, pugnare|to fight
+s4|oro, orare|to pray; to beg
+s4|navigo, navigare|to sail
+s4|nuntio, nuntiare|to announce; to report
+s4|specto, spectare|to look at; to watch
+s4|habito, habitare|to live; to dwell
+s4|ambulo, ambulare|to walk
+s7|moneo, monere|to warn; to advise
+s7|habeo, habere|to have; to hold
+s7|video, videre|to see
+s7|timeo, timere|to fear; to be afraid
+s7|debeo, debere|to owe; ought
+s7|teneo, tenere|to hold; to keep
+s7|maneo, manere|to remain; to stay
+s7|doceo, docere|to teach
+s7|respondeo, respondere|to answer; to reply
+s5|in (+ abl.)|in; on
+s5|in (+ acc.)|into; onto
+s5|cum (+ abl.)|with
+s5|ad (+ acc.)|to; toward
+s5|a, ab (+ abl.)|from; away from; by
+s5|de (+ abl.)|down from; about; concerning
+s5|e, ex (+ abl.)|out of; from
+s5|per (+ acc.)|through
+s5|et|and
+s5|non|not
+s5|sed|but
+s5|quod|because
+s5|semper|always
+s5|saepe|often
+s5|nunc|now
+s6|rex, regis (m.)|king
+s6|lex, legis (f.)|law
+s6|pax, pacis (f.)|peace
+s6|homo, hominis (m.)|man; human being
+s6|nomen, nominis (n.)|name
+s6|corpus, corporis (n.)|body
+s6|miles, militis (m.)|soldier
+s6|pater, patris (m.)|father
+s6|mater, matris (f.)|mother
+s6|frater, fratris (m.)|brother`;
+const VOCAB=RAW.split('\n').map(l=>{const [set,lat,eng]=l.split('|');return {set,lat,eng,key:lat+'|'+eng};});
+
+const CASES=['Nominative','Genitive','Dative','Accusative','Ablative'];
+const PERSONS=['1st person','2nd person','3rd person'];
+const N=(id,title,gloss,rows,g)=>({id,kind:'noun',title,gloss,g,rowLabels:CASES,forms:rows.split(';').map(r=>r.trim().split(' '))});
+const A=(id,title,gloss,rows)=>({id,kind:'adj',title,gloss,rowLabels:CASES,cols:['Masc.','Fem.','Neut.'],forms:rows.split(';').map(r=>r.trim().split(' '))});
+const V=(id,title,gloss,tense,rows)=>({id,kind:'verb',title,gloss,tense,rowLabels:PERSONS,forms:rows.split(';').map(r=>r.trim().split(' '))});
+const CHARTS=[
+  N('end1','1st declension endings','endings only','-a -ae; -ae -arum; -ae -is; -am -as; -a -is'),
+  N('end2','2nd declension endings (-us)','endings only','-us -i; -i -orum; -o -is; -um -os; -o -is'),
+  N('end2n','2nd declension endings (neuter)','endings only','-um -a; -i -orum; -o -is; -um -a; -o -is'),
+  N('end3','3rd declension endings (m./f.)','endings only','varies -es; -is -um; -i -ibus; -em -es; -e -ibus'),
+  N('puella','puella','girl','puella puellae; puellae puellarum; puellae puellis; puellam puellas; puella puellis','f'),
+  N('servus','servus','slave','servus servi; servi servorum; servo servis; servum servos; servo servis','m'),
+  N('puer','puer','boy','puer pueri; pueri puerorum; puero pueris; puerum pueros; puero pueris','m'),
+  N('ager','ager','field','ager agri; agri agrorum; agro agris; agrum agros; agro agris','m'),
+  N('bellum','bellum','war','bellum bella; belli bellorum; bello bellis; bellum bella; bello bellis','n'),
+  N('rex','rex','king','rex reges; regis regum; regi regibus; regem reges; rege regibus','m'),
+  N('pater','pater','father','pater patres; patris patrum; patri patribus; patrem patres; patre patribus','m'),
+  N('lex','lex','law','lex leges; legis legum; legi legibus; legem leges; lege legibus','f'),
+  N('nomen','nomen','name','nomen nomina; nominis nominum; nomini nominibus; nomen nomina; nomine nominibus','n'),
+  N('corpus','corpus','body','corpus corpora; corporis corporum; corpori corporibus; corpus corpora; corpore corporibus','n'),
+  A('bonusS','bonus · singular','good','bonus bona bonum; boni bonae boni; bono bonae bono; bonum bonam bonum; bono bona bono'),
+  A('bonusP','bonus · plural','good','boni bonae bona; bonorum bonarum bonorum; bonis bonis bonis; bonos bonas bona; bonis bonis bonis'),
+  A('liberS','liber · singular','free','liber libera liberum; liberi liberae liberi; libero liberae libero; liberum liberam liberum; libero libera libero'),
+  V('sumP','sum · present','to be','present','sum sumus; es estis; est sunt'),
+  V('sumI','sum · imperfect','to be','imperfect','eram eramus; eras eratis; erat erant'),
+  V('sumF','sum · future','to be','future','ero erimus; eris eritis; erit erunt'),
+  V('amoP','amo · present','to love','present','amo amamus; amas amatis; amat amant'),
+  V('amoI','amo · imperfect','to love','imperfect','amabam amabamus; amabas amabatis; amabat amabant'),
+  V('amoF','amo · future','to love','future','amabo amabimus; amabis amabitis; amabit amabunt'),
+  V('monP','moneo · present','to warn','present','moneo monemus; mones monetis; monet monent'),
+  V('monI','moneo · imperfect','to warn','imperfect','monebam monebamus; monebas monebatis; monebat monebant'),
+  V('monF','moneo · future','to warn','future','monebo monebimus; monebis monebitis; monebit monebunt')
+];
+const SENT=[
+ {la:'Puella aquam portat.',en:'The girl carries water.',acc:['girl {carries|is carrying|does carry} water'],note:'puella = nominative subject; aquam = accusative direct object.'},
+ {la:'Nautae insulam spectant.',en:'The sailors look at the island.',acc:['sailors {look at|are looking at|watch|are watching|see} island'],note:'nautae is nominative plural; -ant marks a plural subject.'},
+ {la:'Agricola in silva habitat.',en:'The farmer lives in the forest.',acc:['farmer {lives|is living|dwells} in {forest|woods}'],note:'in + ablative (silva) shows place where.'},
+ {la:'Dominus servos vocat.',en:'The master calls the slaves.',acc:['{master|lord} {calls|is calling} {slaves|servants}'],note:'servos is accusative plural, 2nd declension.'},
+ {la:'Pueri cum amicis pugnant.',en:'The boys fight with their friends.',acc:['boys {fight|are fighting} with {friends|their friends}'],note:'cum + ablative plural amicis.'},
+ {la:'Deus est bonus.',en:'God is good.',acc:['god is good'],note:'With est, the adjective bonus stays nominative to match deus.'},
+ {la:'Bellum non est bonum.',en:'War is not good.',acc:['war is not good'],note:'bonum is neuter to agree with bellum.'},
+ {la:'Filia agricolae est parva.',en:"The farmer's daughter is small.",acc:['{daughter of farmer|farmers daughter} is {small|little}'],note:'agricolae is genitive singular: "of the farmer".'},
+ {la:'Viri ad oppidum navigant.',en:'The men sail to the town.',acc:['men {sail|are sailing} {to|toward|towards} town'],note:'ad + accusative shows motion toward.'},
+ {la:'Puellae deum laudant.',en:'The girls praise God.',acc:['girls {praise|are praising} {god|a god}'],note:'deum is accusative singular.'},
+ {la:'Rex legem nuntiat.',en:'The king announces the law.',acc:['king {announces|is announcing|reports} law'],note:'legem is the accusative of lex (3rd declension).'},
+ {la:'Magna est gloria patriae.',en:'Great is the glory of the fatherland.',acc:['{great is glory|glory is great|glory is large} of {fatherland|country|native land}','{fatherlands|countrys|countries} glory is great'],note:'patriae is genitive. Latin can put the adjective first for emphasis.'},
+ {la:'Servus dona ad templum portabat.',en:'The slave was carrying gifts to the temple.',acc:['{slave|servant} {was carrying|carried|used to carry|kept carrying} gifts {to|toward|towards} temple'],note:'-ba- marks the imperfect: ongoing or repeated past action.'},
+ {la:'Nautae in insula erant.',en:'The sailors were on the island.',acc:['sailors were {on|in} island'],note:'erant is the imperfect of sum, 3rd person plural.'},
+ {la:'Agricolae agros semper parabunt.',en:'The farmers will always prepare the fields.',acc:['farmers will always {prepare|get ready} fields','farmers always will prepare fields'],note:'-bunt marks the future, 3rd person plural.'},
+ {la:'Pax est donum Dei.',en:'Peace is a gift of God.',acc:['peace is gift of god','peace is gods gift'],note:'Dei is genitive singular.'},
+ {la:'Puer per silvam ad portam ambulat.',en:'The boy walks through the forest to the gate.',acc:['boy {walks|is walking} through {forest|woods} to {gate|door}'],note:'per and ad both take the accusative.'},
+ {la:'Miles in bello pugnabit.',en:'The soldier will fight in the war.',acc:['soldier will fight in war'],note:'pugnabit: future, 3rd person singular.'},
+ {la:'Pater et mater filium amant.',en:'The father and mother love their son.',acc:['father and mother {love|do love|are loving} {son|their son}'],note:'Two subjects joined by et take a plural verb.'},
+ {la:'Nomen regis est magnum.',en:'The name of the king is great.',acc:['{name of king|kings name} is {great|large|big}'],note:'regis is the genitive of rex; magnum is neuter to match nomen.'},
+ {la:'Puellae in ecclesia orant.',en:'The girls pray in the church.',acc:['girls {pray|are praying} in church'],note:'in + ablative ecclesia: place where.'},
+ {la:'Vita servorum non erat longa.',en:'The life of the slaves was not long.',acc:['{life of slaves|life of servants|slaves life|servants life} was not long'],note:'servorum is genitive plural.'},
+ {la:'Nunc in caelo est Deus.',en:'God is now in heaven.',acc:['{god is now|now god is} in {heaven|sky}'],note:'caelo is ablative after in.'},
+ {la:'Puer magnus parvam puellam vocat.',en:'The big boy calls the small girl.',acc:['{big|large|great} boy {calls|is calling} {small|little} girl'],note:'Each adjective matches its noun: magnus/puer (nom.), parvam/puellam (acc.).'},
+ {la:'Mater filiam bonam monet.',en:'The mother warns her good daughter.',acc:['mother {warns|is warning|advises|is advising} {good daughter|her good daughter}'],note:'monet is 2nd conjugation; bonam is feminine accusative to match filiam.'},
+ {la:'Pueri regem magnum videbant.',en:'The boys saw the great king.',acc:['boys {saw|were seeing|used to see|were watching} {great|large|big} king'],note:'magnum looks different from regem, but both are masculine accusative singular. Agreement is about case, number and gender, not matching endings.'},
+ {la:'Agricolae multos agros habebunt.',en:'The farmers will have many fields.',acc:['farmers will have many fields'],note:'habebunt: 2nd conjugation future, 3rd person plural.'},
+ {la:'Milites in oppido manent.',en:'The soldiers remain in the town.',acc:['soldiers {remain|are remaining|stay|are staying} in town'],note:'milites is 3rd declension nominative plural.'},
+ {la:'Corpus hominis est parvum.',en:'The body of the man is small.',acc:['{body of man|mans body|body of human being|body of person} is {small|little}'],note:'corpus is neuter, so the adjective is parvum.'},
+ {la:'Viri liberi patriam amabant.',en:'The free men loved their country.',acc:['free men {loved|were loving|used to love} {fatherland|country|native land|their country|their fatherland}'],note:'amabant: imperfect, 3rd person plural.'}
+];
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const normLa=s=>strip(String(s).toLowerCase()).replace(/j/g,'i').replace(/\s+/g,'').trim();
+const normEn=s=>strip(String(s).toLowerCase()).replace(/['\u2019]/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w&&!['the','a','an'].includes(w)).join(' ');
+function expand(p){const m=p.match(/\{([^}]*)\}/);if(!m)return[p];return m[1].split('|').flatMap(o=>expand(p.replace(m[0],o)));}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const first=e=>e.split(';')[0].trim();
+const uid=()=>Math.random().toString(36).slice(2,9);
+const DAY=864e5, INT=[0,0,1,3,7,14];
+
+/* ---------- State ---------- */
+const KEY='ccLatinCoach.v1';
+const newProfile=name=>({id:uid(),name,cards:{},quizzes:[],drills:{},trans:{right:0,tries:0},sets:['s1','s2']});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+if(!S||!S.profiles||!S.profiles.length)S={profiles:[newProfile('Student 1')],current:0,custom:[],tab:'today'};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const prof=()=>S.profiles[S.current]||S.profiles[0];
+const allVocab=()=>VOCAB.concat((S.custom||[]).map(c=>({set:'my',lat:c.lat,eng:c.eng,key:c.lat+'|'+c.eng,custom:true})));
+const activeVocab=()=>{const p=prof();const v=allVocab().filter(w=>p.sets.includes(w.set));return v.length?v:allVocab();};
+const stateOf=(w,p=prof())=>{const c=p.cards[w.key];if(!c)return'new';return c.box>=4?'known':'learning';};
+
+/* ---------- Shell ---------- */
+function renderWho(){
+  $('#who').innerHTML=S.profiles.map((p,i)=>`<option value="${i}" ${i===S.current?'selected':''}>${esc(p.name)}</option>`).join('');
+}
+$('#who').addEventListener('change',e=>{S.current=+e.target.value;save();fc=null;qz=null;render();});
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{S.tab=b.dataset.tab;save();render();}));
+function render(){
+  renderWho();
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+  ({today:renderToday,cards:renderCards,charts:renderCharts,translate:renderTranslate,quiz:renderQuiz,words:renderWords}[S.tab]||renderToday)();
+}
+function go(tab){S.tab=tab;save();render();window.scrollTo(0,0);}
+
+/* ---------- Today ---------- */
+let confirmRemove=false;
+function renderToday(){
+  const p=prof(),vs=activeVocab(),now=Date.now();
+  const due=vs.filter(w=>p.cards[w.key]&&p.cards[w.key].due<=now).length;
+  const fresh=vs.filter(w=>!p.cards[w.key]).length;
+  const known=vs.filter(w=>stateOf(w)==='known').length;
+  const qs=p.quizzes.slice(-10);
+  const avg=qs.length?Math.round(qs.reduce((a,q)=>a+q.score/q.total,0)/qs.length*100)+'%':'—';
+  const drills=CHARTS.filter(c=>p.drills[c.id]);
+  $('#main').innerHTML=`<div class="stack">
+  <section class="panel">
+    <h2>Salve, ${esc(p.name)}</h2>
+    <div class="stats">
+      <div class="stat"><b>${due+Math.min(fresh,8)}</b><span>cards ready to review</span></div>
+      <div class="stat"><b>${known}<small class="muted" style="font-size:16px"> / ${vs.length}</small></b><span>words known in your sets</span></div>
+      <div class="stat"><b>${avg}</b><span>recent quiz average</span></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" onclick="go('cards')">Review flashcards</button>
+      <button class="btn" onclick="go('charts')">Drill a chart</button>
+      <button class="btn" onclick="go('quiz')">Take a quiz</button>
+    </div>
+    <p class="small muted">A good daily round: flashcards, one chart from memory, three sentences, then a quiz on Fridays.</p>
+  </section>
+  <section class="panel">
+    <h3>Quiz scores</h3>
+    ${qs.length?`<div class="bars" role="img" aria-label="Last ${qs.length} quiz scores">${qs.map(q=>`<div class="bar" style="height:${Math.max(3,q.score/q.total*100)}%" title="${q.score}/${q.total} on ${new Date(q.date).toLocaleDateString()}"></div>`).join('')}</div>
+    <p class="small muted">Last ${qs.length} quizzes, oldest to newest. Latest: ${qs[qs.length-1].score}/${qs[qs.length-1].total}.</p>`:`<div class="empty">No quizzes yet. Scores show up here after the first one.</div>`}
+  </section>
+  <section class="panel">
+    <h3>Charts and translation</h3>
+    <div class="list">
+      ${drills.length?drills.map(c=>`<div class="li"><span class="la">${esc(c.title)}</span><span class="chip ${p.drills[c.id].best===100?'known':'learning'}">best ${p.drills[c.id].best}%</span></div>`).join(''):`<div class="li"><span class="muted">No charts drilled yet.</span></div>`}
+      <div class="li"><span>Sentences translated correctly</span><span class="chip">${p.trans.right} of ${p.trans.tries}</span></div>
+    </div>
+  </section>
+  <section class="panel">
+    <h3>Students</h3>
+    <div class="row">
+      <input type="text" id="rename" value="${esc(p.name)}" aria-label="Student name" style="flex:1 1 160px">
+      <button class="btn" id="doRename">Rename</button>
+    </div>
+    <div class="row">
+      <input type="text" id="newName" placeholder="Add another student" aria-label="New student name" style="flex:1 1 160px">
+      <button class="btn" id="doAdd">Add student</button>
+    </div>
+    ${S.profiles.length>1?`<div><button class="btn bad" id="doRemove">${confirmRemove?'Tap again to remove '+esc(p.name):'Remove '+esc(p.name)}</button></div>`:''}
+  </section></div>`;
+  $('#doRename').onclick=()=>{const v=$('#rename').value.trim();if(v){p.name=v;save();render();}};
+  $('#doAdd').onclick=()=>{const v=$('#newName').value.trim();if(!v)return;S.profiles.push(newProfile(v));S.current=S.profiles.length-1;save();render();};
+  const r=$('#doRemove');if(r)r.onclick=()=>{if(!confirmRemove){confirmRemove=true;render();return;}confirmRemove=false;S.profiles.splice(S.current,1);S.current=0;save();render();};
+}
+
+/* ---------- Flashcards ---------- */
+let fc=null, fcDir='la';
+function buildQueue(force){
+  const p=prof(),vs=activeVocab(),now=Date.now();
+  const due=vs.filter(w=>p.cards[w.key]&&p.cards[w.key].due<=now);
+  const fresh=vs.filter(w=>!p.cards[w.key]).slice(0,8);
+  let q=shuffle(due.concat(fresh));
+  if(!q.length&&force)q=shuffle(vs).slice(0,15);
+  return {queue:q,i:0,flipped:false,right:0,total:q.length,again:new Set(),practice:!!force&&!due.length&&!fresh.length};
+}
+function renderCards(){
+  if(!fc)fc=buildQueue(false);
+  const seg=`<div class="seg" role="group" aria-label="Card direction"><button aria-pressed="${fcDir==='la'}" data-d="la">Latin first</button><button aria-pressed="${fcDir==='en'}" data-d="en">English first</button></div>`;
+  if(fc.i>=fc.queue.length){
+    $('#main').innerHTML=`<section class="panel"><h2>Flashcards</h2>
+    ${fc.total?`<p>Done for now. You knew <b>${fc.right}</b> of ${fc.total} on the first try.</p>`:`<div class="empty">Nothing is due right now. Cards come back on a schedule: the better you know a word, the longer it waits.</div>`}
+    <div class="row"><button class="btn primary" id="more">Practice extra cards</button><button class="btn" onclick="go('today')">Back to Today</button></div></section>`;
+    $('#more').onclick=()=>{fc=buildQueue(true);render();};
+    return;
+  }
+  const w=fc.queue[fc.i];
+  const front=fcDir==='la'?w.lat:first(w.eng), back=fcDir==='la'?w.eng.replace(/;/g,','):w.lat;
+  $('#main').innerHTML=`<section class="panel">
+    <div class="row" style="justify-content:space-between"><h2>Flashcards</h2>${seg}</div>
+    <div class="progress" aria-hidden="true"><i style="width:${fc.i/fc.queue.length*100}%"></i></div>
+    <p class="small muted">Card ${fc.i+1} of ${fc.queue.length} · ${esc(SETS[w.set])}${fc.practice?' · extra practice':''}</p>
+    <button class="card" id="flip" aria-label="Flip card">
+      <div><div class="face">${esc(front)}</div>
+      ${fc.flipped?`<div class="back ${fcDir==='en'?'face':''}">${esc(back)}</div>`:`<div class="hint">Say it out loud, then tap to check</div>`}</div>
+    </button>
+    ${fc.flipped?`<div class="row"><button class="btn bad" id="again" style="flex:1">Not yet</button><button class="btn good" id="got" style="flex:1">I knew it</button></div>`:''}
+  </section>`;
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{fcDir=b.dataset.d;fc.flipped=false;render();});
+  $('#flip').onclick=()=>{fc.flipped=!fc.flipped;render();};
+  if(fc.flipped){
+    $('#got').onclick=()=>grade(w,true);
+    $('#again').onclick=()=>grade(w,false);
+  }
+}
+function grade(w,ok){
+  const p=prof(),c=p.cards[w.key]||{box:0,due:0,seen:0,right:0};
+  c.seen++;
+  if(ok){ if(!fc.again.has(w.key)){c.box=Math.min(5,c.box+1);fc.right++;} c.right++; c.due=Date.now()+INT[c.box]*DAY;}
+  else{ c.box=1;c.due=Date.now(); if(!fc.again.has(w.key)){fc.again.add(w.key);fc.queue.push(w);} }
+  p.cards[w.key]=c;save();fc.i++;fc.flipped=false;render();
+}
+document.addEventListener('keydown',e=>{
+  if(S.tab!=='cards'||!fc||fc.i>=fc.queue.length||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key===' '){e.preventDefault();fc.flipped=!fc.flipped;render();}
+  else if(fc.flipped&&(e.key==='ArrowRight'||e.key==='2'))grade(fc.queue[fc.i],true);
+  else if(fc.flipped&&(e.key==='ArrowLeft'||e.key==='1'))grade(fc.queue[fc.i],false);
+});
+
+/* ---------- Charts ---------- */
+let chartId='puella', chartChecked=false;
+function renderCharts(){
+  const c=CHARTS.find(x=>x.id===chartId)||CHARTS[0], p=prof();
+  const colNames=c.cols||['Singular','Plural'];
+  const cols=[c.kind==='verb'?'Person':'Case',...colNames];
+  const best=p.drills[c.id]?`Best: ${p.drills[c.id].best}% · ${p.drills[c.id].attempts} tries`:'Not tried yet';
+  const groups=[['Endings','end'],['Nouns','noun'],['Adjectives','adj'],['Verbs','verb']];
+  $('#main').innerHTML=`<section class="panel">
+    <div class="row" style="justify-content:space-between"><h2>Chart drill</h2><span class="small muted">${best}</span></div>
+    <div class="row"><label for="chartSel" class="small muted">Chart</label>
+      <select id="chartSel" style="flex:1 1 220px">${groups.map(([g,k])=>`<optgroup label="${g}">${CHARTS.filter(x=>k==='end'?x.id.startsWith('end'):(x.kind===k&&!x.id.startsWith('end'))).map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.title)} — ${esc(x.gloss)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <p class="small muted">${c.id==='end3'?'In the 3rd declension the nominative singular varies (rex, nomen, pater), so start from the genitive. ':''}${c.kind==='adj'?'Adjectives use 2nd declension endings for masculine and neuter, 1st declension for feminine. ':''}Write every form from memory. The first box is filled in to get you started. Macrons are optional.</p>
+    <div class="tablewrap"><table class="chart">
+      <thead><tr>${cols.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${c.forms.map((r,ri)=>`<tr><th scope="row">${c.rowLabels[ri].replace(' person','')}</th>${r.map((f,ci)=>{const pre=ri===0&&ci===0;return `<td><input id="cell-${c.id}-${ri}-${ci}" data-r="${ri}" data-c="${ci}" autocomplete="off" autocapitalize="off" spellcheck="false" ${pre?`value="${esc(f)}" readonly`:''} aria-label="${c.rowLabels[ri]} ${colNames[ci]}"><div class="fix" hidden></div></td>`;}).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+    <div id="chartMsg"></div>
+    <div class="row"><button class="btn primary" id="check">Check</button><button class="btn" id="reveal">Show answers</button><button class="btn" id="clear">Start over</button></div>
+  </section>`;
+  $('#chartSel').onchange=e=>{chartId=e.target.value;render();};
+  const inputs=[...document.querySelectorAll('.chart input:not([readonly])')];
+  inputs.forEach((inp,i)=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();(inputs[i+1]||$('#check')).focus();}}));
+  $('#check').onclick=()=>{
+    let ok=0;
+    inputs.forEach(inp=>{const want=c.forms[inp.dataset.r][inp.dataset.c];const good=normLa(inp.value)===normLa(want);if(good)ok++;
+      inp.classList.toggle('ok',good);inp.classList.toggle('no',!good);
+      const fx=inp.nextElementSibling;fx.hidden=good;fx.textContent=good?'':want;});
+    const pct=Math.round(ok/inputs.length*100);
+    const d=p.drills[c.id]||{best:0,attempts:0};d.attempts++;d.best=Math.max(d.best,pct);p.drills[c.id]=d;save();
+    $('#chartMsg').innerHTML=`<div class="feedback ${pct===100?'ok':'no'}"><p><b>${ok} of ${inputs.length} correct.</b> ${pct===100?'Optime! The whole chart is right.':'The correct form is shown under each red box. Try it again from blank.'}</p></div>`;
+  };
+  $('#reveal').onclick=()=>inputs.forEach(inp=>{inp.value=c.forms[inp.dataset.r][inp.dataset.c];inp.classList.remove('ok','no');inp.nextElementSibling.hidden=true;});
+  $('#clear').onclick=()=>render();
+}
+
+/* ---------- Translate ---------- */
+let tr={order:shuffle(SENT.map((_,i)=>i)),i:0,result:null};
+function renderTranslate(){
+  const s=SENT[tr.order[tr.i%tr.order.length]], p=prof();
+  $('#main').innerHTML=`<section class="panel">
+    <div class="row" style="justify-content:space-between"><h2>Translate</h2><span class="small muted">${p.trans.right} of ${p.trans.tries} correct so far</span></div>
+    <p class="latin">${esc(s.la)}</p>
+    <label for="trIn" class="small muted">Your English translation</label>
+    <input type="text" id="trIn" autocomplete="off" placeholder="Type it in English" ${tr.result?'readonly':''} value="${esc(tr.result?tr.result.input:'')}">
+    <div id="trFb">${tr.result?feedbackHTML(s,tr.result.ok):''}</div>
+    <div class="row">${tr.result?`${tr.result.ok?'':'<button class="btn" id="mine">I had it right</button>'}<button class="btn primary" id="next">Next sentence</button>`:`<button class="btn primary" id="trCheck">Check</button><button class="btn link" id="skip">Skip</button>`}</div>
+    <details><summary class="small">How checking works</summary><p class="small muted" style="margin-top:6px">Answers are compared without "the", "a", "an", capitals or punctuation, and common wordings are accepted (for example "carries" or "is carrying"). If a different good translation is marked wrong, a parent can tap "I had it right".</p></details>
+  </section>`;
+  if(!tr.result){
+    const inp=$('#trIn');inp.focus({preventScroll:true});
+    const check=()=>{const v=inp.value.trim();if(!v)return;const n=normEn(v);const ok=s.acc.flatMap(expand).some(a=>normEn(a)===n);
+      p.trans.tries++;if(ok)p.trans.right++;save();tr.result={input:v,ok};render();};
+    inp.onkeydown=e=>{if(e.key==='Enter')check();};
+    $('#trCheck').onclick=check;
+    $('#skip').onclick=()=>{tr.i++;render();};
+  }else{
+    $('#next').onclick=()=>{tr.i++;tr.result=null;render();};
+    const m=$('#mine');if(m)m.onclick=()=>{p.trans.right++;save();tr.result.ok=true;render();};
+  }
+}
+function feedbackHTML(s,ok){
+  return `<div class="feedback ${ok?'ok':'no'}"><p><b>${ok?'Correct.':'Not quite.'}</b> ${ok?'':'A good translation:'} ${ok?'':esc(s.en)}</p>${ok?`<p class="note">${esc(s.en)}</p>`:''}<p class="note">${esc(s.note)}</p></div>`;
+}
+
+/* ---------- Quiz ---------- */
+let qz=null;
+const NOUNWORDS=CHARTS.filter(c=>c.kind==='noun'&&!c.id.startsWith('end'));
+const VERBTABLES=CHARTS.filter(c=>c.kind==='verb');
+const BONUS_S=CHARTS.find(c=>c.id==='bonusS'),BONUS_P=CHARTS.find(c=>c.id==='bonusP');
+const ADJSTEMS=['bon','magn','parv','mal','nov','long','sanct','alt'];
+const adjForm=(stem,ri,num,g)=>stem+(num?BONUS_P:BONUS_S).forms[ri][{m:0,f:1,n:2}[g]].slice(3);
+function makeQuiz(){
+  const qs=[], vs=activeVocab(), all=allVocab();
+  shuffle(vs).slice(0,3).forEach(w=>{
+    const right=first(w.eng);
+    const pool=shuffle(all.filter(x=>first(x.eng)!==right&&x.set===w.set)).concat(shuffle(all.filter(x=>first(x.eng)!==right)));
+    const opts=[...new Set(pool.map(x=>first(x.eng)))].slice(0,3);
+    qs.push({type:'Vocabulary',prompt:`What does <span class="latin">${esc(w.lat)}</span> mean?`,opts:shuffle([right,...opts]),right:[right],why:`${w.lat}: ${w.eng.replace(/;/g,',')}`});
+  });
+  const labelsN=[];CASES.forEach(cs=>['singular','plural'].forEach(n=>labelsN.push(cs+' '+n)));
+  for(let k=0;k<3;k++){
+    const c=pick(NOUNWORDS),r=Math.floor(Math.random()*5),col=Math.floor(Math.random()*2),form=c.forms[r][col];
+    const right=[];c.forms.forEach((row,ri)=>row.forEach((f,ci)=>{if(f===form)right.push(CASES[ri]+' '+(ci?'plural':'singular'));}));
+    const correct=pick(right);
+    qs.push({type:'Noun forms',prompt:`<span class="latin">${esc(form)}</span> <span class="muted small">(from ${esc(c.title)}, ${esc(c.gloss)})</span><br>Which case and number?`,opts:shuffle([correct,...shuffle(labelsN.filter(l=>!right.includes(l))).slice(0,3)]),right,why:right.length>1?`${form} can be: ${right.join(', ')}.`:`${form} is ${right[0]}.`});
+  }
+  const labelsV=[];PERSONS.forEach(pp=>['singular','plural'].forEach(n=>labelsV.push(pp+' '+n)));
+  for(let k=0;k<2;k++){
+    const t=pick(VERBTABLES),r=Math.floor(Math.random()*3),col=Math.floor(Math.random()*2),form=t.forms[r][col];
+    const right=PERSONS[r]+' '+(col?'plural':'singular');
+    qs.push({type:'Verb forms',prompt:`<span class="latin">${esc(form)}</span> <span class="muted small">(${esc(t.title.split(' ·')[0])}, ${t.tense})</span><br>Which person and number?`,opts:shuffle([right,...shuffle(labelsV.filter(l=>l!==right)).slice(0,3)]),right:[right],why:`${form} is ${right}, ${t.tense} tense.`});
+  }
+  {
+    const c=pick(NOUNWORDS),r=Math.floor(Math.random()*5),col=Math.floor(Math.random()*2),form=c.forms[r][col],stem=pick(ADJSTEMS);
+    const right=[];c.forms.forEach((row,ri)=>row.forEach((f,ci)=>{if(f===form)right.push(adjForm(stem,ri,ci,c.g));}));
+    const uniq=[...new Set(right)],correct=pick(uniq);
+    const others=[...new Set(BONUS_S.forms.flat().concat(BONUS_P.forms.flat()).map(f=>stem+f.slice(3)))].filter(f=>!uniq.includes(f));
+    const gName={m:'masculine',f:'feminine',n:'neuter'}[c.g];
+    qs.push({type:'Adjective agreement',prompt:`Which form of <span class="latin">${stem}us</span> goes with <span class="latin">${esc(form)}</span>? <span class="muted small">(${esc(c.title)} is ${gName})</span>`,opts:shuffle([correct,...shuffle(others).slice(0,3)]),right:uniq,why:`${form} ${uniq.join(' / ')}: the adjective matches the noun's case, number and gender (${gName}).`});
+  }
+  const s=pick(SENT);
+  qs.push({type:'Translation',prompt:`<span class="latin">${esc(s.la)}</span><br>Which translation is right?`,opts:shuffle([s.en,...shuffle(SENT.filter(x=>x!==s)).slice(0,3).map(x=>x.en)]),right:[s.en],why:s.note});
+  return {qs:shuffle(qs),i:0,score:0,picked:null,saved:false};
+}
+function renderQuiz(){
+  if(!qz){
+    $('#main').innerHTML=`<section class="panel"><h2>Quiz</h2>
+      <p>Ten questions drawn from the sets you are studying: vocabulary, noun forms, verb forms, adjective agreement, and one sentence.</p>
+      <p class="small muted">Studying: ${prof().sets.map(s=>esc(SETS[s])).join(', ')||'all sets'}. Change this on the Words tab.</p>
+      <div><button class="btn primary" id="start">Start quiz</button></div></section>`;
+    $('#start').onclick=()=>{qz=makeQuiz();render();};return;
+  }
+  if(qz.i>=qz.qs.length){
+    const p=prof();if(!qz.saved){p.quizzes.push({date:Date.now(),score:qz.score,total:qz.qs.length});qz.saved=true;save();}
+    const pct=qz.score/qz.qs.length;
+    $('#main').innerHTML=`<section class="panel"><h2>Quiz complete</h2>
+      <div class="big">${qz.score}<span class="muted" style="font-size:28px"> / ${qz.qs.length}</span></div>
+      <p>${pct>=.9?'Optime! Excellent work.':pct>=.7?'Bene. Good work. Review the ones you missed.':'Keep at it. Spend some time on flashcards and charts, then try again.'}</p>
+      <div class="row"><button class="btn primary" id="again">New quiz</button><button class="btn" onclick="go('today')">See progress</button></div></section>`;
+    $('#again').onclick=()=>{qz=makeQuiz();render();};return;
+  }
+  const q=qz.qs[qz.i];
+  $('#main').innerHTML=`<section class="panel">
+    <div class="row" style="justify-content:space-between"><h2>Quiz</h2><span class="small muted">Question ${qz.i+1} of ${qz.qs.length} · ${qz.score} right</span></div>
+    <div class="progress" aria-hidden="true"><i style="width:${qz.i/qz.qs.length*100}%"></i></div>
+    <h3>${q.type}</h3>
+    <p style="font-size:18px">${q.prompt}</p>
+    <div class="opts">${q.opts.map((o,i)=>{let cls='';if(qz.picked!==null){if(q.right.includes(o))cls='ok';else if(i===qz.picked)cls='no';}return `<button class="opt ${cls}" data-i="${i}" ${qz.picked!==null?'disabled':''}>${esc(o)}</button>`;}).join('')}</div>
+    ${qz.picked!==null?`<div class="feedback ${q.right.includes(q.opts[qz.picked])?'ok':'no'}"><p><b>${q.right.includes(q.opts[qz.picked])?'Correct.':'Not quite.'}</b></p><p class="note">${esc(q.why)}</p></div><div><button class="btn primary" id="qNext">${qz.i+1<qz.qs.length?'Next question':'See score'}</button></div>`:''}
+  </section>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{qz.picked=+b.dataset.i;if(q.right.includes(q.opts[qz.picked]))qz.score++;render();});
+  const n=$('#qNext');if(n){n.focus({preventScroll:true});n.onclick=()=>{qz.i++;qz.picked=null;render();};}
+}
+
+/* ---------- Words ---------- */
+let addMsg='';
+function renderWords(){
+  const p=prof(),all=allVocab();
+  const counts=k=>all.filter(w=>w.set===k).length;
+  $('#main').innerHTML=`<div class="stack">
+  <section class="panel">
+    <h2>What ${esc(p.name)} is studying</h2>
+    <p class="small muted">Flashcards and quizzes use only the checked sets. Add sets as your class reaches them.</p>
+    <div class="sets">${Object.keys(SETS).filter(k=>counts(k)).map(k=>`<label><input type="checkbox" id="set-${k}" data-k="${k}" ${p.sets.includes(k)?'checked':''}><span>${esc(SETS[k])} <span class="muted small">(${counts(k)})</span></span></label>`).join('')}</div>
+  </section>
+  <section class="panel">
+    <h2>Add this week's words</h2>
+    <p class="small muted">Copy your class vocabulary in, one word per line, with a dash between the Latin and the English. Separate several meanings with semicolons.</p>
+    <textarea id="addBox" placeholder="laboro, laborare — to work&#10;fortuna, fortunae (f.) — fortune; luck"></textarea>
+    <div class="row"><button class="btn primary" id="addBtn">Add to My words</button><span class="small" id="addMsg">${esc(addMsg)}</span></div>
+  </section>
+  ${Object.keys(SETS).filter(k=>counts(k)).map(k=>`<section class="panel"><h3>${esc(SETS[k])}</h3><div class="list">${all.filter(w=>w.set===k).map(w=>{const st=stateOf(w);return `<div class="li"><span style="min-width:0"><span class="la">${esc(w.lat)}</span><br><span class="small muted">${esc(w.eng.replace(/;/g,','))}</span></span><span class="row" style="flex-wrap:nowrap;gap:6px"><span class="chip ${st}">${st==='new'?'New':st==='known'?'Known':'Learning'}</span>${w.custom?`<button class="btn link small" data-del="${esc(w.key)}">Remove</button>`:''}</span></div>`;}).join('')}</div></section>`).join('')}
+  <p class="small muted">Progress is saved in this browser on this device. Each student's progress is kept separately.</p>
+  </div>`;
+  document.querySelectorAll('.sets input').forEach(cb=>cb.onchange=()=>{const k=cb.dataset.k;p.sets=cb.checked?[...new Set([...p.sets,k])]:p.sets.filter(x=>x!==k);save();fc=null;});
+  $('#addBtn').onclick=()=>{
+    const lines=$('#addBox').value.split('\n').map(l=>l.trim()).filter(Boolean);let n=0,bad=0;
+    S.custom=S.custom||[];
+    lines.forEach(l=>{const m=l.split(/\s+[—–=-]\s+|\s*[|:\t]\s*/);if(m.length<2||!m[0].trim()||!m[1].trim()){bad++;return;}
+      const lat=m[0].trim(),eng=m.slice(1).join('; ').trim();if(!S.custom.some(c=>c.lat===lat&&c.eng===eng)){S.custom.push({lat,eng});n++;}});
+    if(n&&!p.sets.includes('my'))p.sets.push('my');
+    addMsg=`Added ${n} word${n===1?'':'s'} to My words.`+(bad?` ${bad} line${bad===1?' needs':'s need'} a dash between Latin and English.`:'');
+    save();fc=null;render();addMsg='';
+  };
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const k=b.dataset.del;S.custom=S.custom.filter(c=>c.lat+'|'+c.eng!==k);save();render();});
+}
+
+render();
+</script>
+
+</body>
+</html>
