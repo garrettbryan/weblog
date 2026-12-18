@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skyward Ascent — a balloon-house sky shooter</title>
+<meta name="claude:search" content="A vertical-scrolling arcade sky shooter. You steer a house lifted by a huge bunch of balloons, shoot down biplanes, storm clouds and an airship boss, and collect balloons and power-ups. Warm poster-art colors over a scrolling landscape of city, farmland, ocean and jungle. Similar to classic shoot-em-ups like 1942.">
 <style>
   html, body {
     margin: 0; padding: 0; height: 100%; width: 100%; background: #05070f;
@@ -373,7 +374,8 @@ window.addEventListener('mouseup', () => { mouseFire = false; });
 canvas.addEventListener('mouseleave', () => { mouseTarget = null; });
 
 // ---------- persistent high score ----------
-let highScore = Number(localStorage.getItem('skyward_ascent_highscore') || 0);
+let highScore = 0;
+try { highScore = Number(localStorage.getItem('skyward_ascent_highscore') || 0); } catch (e) {}
 
 // ---------- difficulty ----------
 const DIFFICULTIES = [
@@ -1039,7 +1041,7 @@ function damagePlayer(amount = 1) {
     sfx.gameover();
     Music.setState('gameover');
     Music.setBoss(false);
-    if (score > highScore) { highScore = score; localStorage.setItem('skyward_ascent_highscore', String(highScore)); }
+    if (score > highScore) { highScore = score; try { localStorage.setItem('skyward_ascent_highscore', String(highScore)); } catch (e) {} }
   }
 }
 
